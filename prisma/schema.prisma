@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Product {
+  id          String       @id @default(cuid())
+  title       String
+  slug        String       @unique
+  price       Decimal      @db.Decimal(10, 2)
+  description String       @db.Text
+  images      String[]
+  createdAt   DateTime     @default(now()) @map("created_at")
+  seo         SeoMetadata?
+
+  @@map("products")
+}
+
+model SeoMetadata {
+  id              String   @id @default(cuid())
+  productId       String?  @unique @map("product_id")
+  product         Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+  pageKey         String?  @unique @map("page_key")
+  metaTitle       String?  @map("meta_title")
+  metaDescription String?  @map("meta_description") @db.Text
+  keywords        String[]
+  canonicalUrl    String?  @map("canonical_url")
+  focusKeyword    String?  @map("focus_keyword")
+  robots          Json     @default("{\"noindex\": false, \"nofollow\": false, \"noarchive\": false}")
+  openGraph       Json     @default("{\"title\": \"\", \"description\": \"\", \"imageUrl\": \"\"}") @map("open_graph")
+  jsonLdSchemas   Json     @default("[]") @map("json_ld_schemas")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("seo_metadata")
+}
+
+model Redirect {
+  id        String   @id @default(cuid())
+  sourceUrl String   @unique @map("source_url")
+  targetUrl String   @map("target_url")
+  permanent Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("redirects")
+}
